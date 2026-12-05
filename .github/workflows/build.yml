@@ -3,6 +3,7 @@ name: Build LabManager EXEs
 on:
   push:
     branches: [ main, master ]
+    tags: [ 'r*' ]
   workflow_dispatch:
 
 jobs:
@@ -40,3 +41,13 @@ jobs:
           path: |
             lab-client.exe
             lab-server.exe
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            lab-client.exe
+            lab-server.exe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
