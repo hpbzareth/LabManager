@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>LabManager - Module 1</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; padding: 24px; }
+    button { padding: 8px 14px; border-radius: 6px; border: 1px solid #334155; background: #1e293b; color: #fff; cursor: pointer; }
+    button.danger { background: #dc2626; border-color: #dc2626; }
+    .card { background: #1e293b; padding: 14px; border-radius: 8px; margin-top: 12px; display: flex; justify-content: space-between; align-items: center; }
+  </style>
+</head>
+<body>
+  <h2>🛡️ LabManager — Anti-Tamper Control</h2>
+  <div>
+    <button class="danger" onclick="toggleAll(true)">🔒 Bật Anti-Tamper tất cả</button>
+    <button onclick="toggleAll(false)">🔓 Tắt Anti-Tamper tất cả</button>
+  </div>
+  <div id="list"></div>
+
+  <script>
+    const socket = io();
+    function toggleAll(enabled) {
+      socket.emit("admin:anti_tamper", { targetSocketId: "*", enabled });
+    }
+    function toggleOne(socketId, enabled) {
+      socket.emit("admin:anti_tamper", { targetSocketId: socketId, enabled });
+    }
+    socket.on("clients:update", (clients) => {
+      document.getElementById("list").innerHTML = clients.map(c => `
+        <div class="card">
+          <div><b>${c.hostname}</b> (${c.ip}) — Anti-Tamper: <b>${c.antiTamper ? "ON" : "OFF"}</b></div>
+          <div>
+            <button onclick="toggleOne('${c.socketId}', ${!c.antiTamper})">
+              ${c.antiTamper ? "Tắt" : "Bật"}
+            </button>
+          </div>
+        </div>
+      `).join("");
+    });
+  </script>
+</body>
+</html>

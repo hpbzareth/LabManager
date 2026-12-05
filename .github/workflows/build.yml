@@ -1,0 +1,42 @@
+name: Build LabManager EXEs
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+
+      - name: Build lab-client.exe (no-console)
+        working-directory: client-go
+        run: |
+          go mod tidy
+          go build -ldflags="-H windowsgui -s -w" -o ../lab-client.exe .
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build lab-server.exe
+        working-directory: server-node
+        run: |
+          npm install
+          npx -y @yao-pkg/pkg . -t node22-win-x64 --output ../lab-server.exe
+
+      - name: Upload EXE Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab-manager-windows
+          path: |
+            lab-client.exe
+            lab-server.exe
